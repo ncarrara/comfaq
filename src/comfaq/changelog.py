@@ -27,13 +27,21 @@ def log_commits(*args: str) -> list[dict[str, str]]:
     return commits
 
 
-def changed_entries(sha: str) -> list[tuple[str, str]]:
+def parse_name_status(output: str) -> list[tuple[str, str]]:
     changes = []
-    for line in git("show", "--no-renames", "--format=", "--name-status", sha, "--", "entries").splitlines():
+    for line in output.splitlines():
         status, path = line.split("\t")
         if ENTRY_PATH_PATTERN.match(path):
             changes.append((STATUSES[status], path))
     return changes
+
+
+def changed_entries(sha: str) -> list[tuple[str, str]]:
+    return parse_name_status(git("show", "--no-renames", "--format=", "--name-status", sha, "--", "entries"))
+
+
+def changed_entries_between(base: str, head: str) -> list[tuple[str, str]]:
+    return parse_name_status(git("diff", "--no-renames", "--name-status", base, head, "--", "entries"))
 
 
 def entry_snapshot(revision: str, path: str) -> dict[str, str | int]:

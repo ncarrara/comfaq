@@ -12,8 +12,8 @@ tags:
 
 ## Question
 
-Do frenzied (or impetuous) units always have to use Swiftstride or Fly when charging
+If a unit declares a charge due to Frenzy or a failed Impetuous test, is it required to use special rules that increase its charge move?
 
 ## Ruling
 
-Yes, see GW FAQ they always will use special rules that benefit their charge.
+Yes. If a unit is forced to charge by Frenzy or Impetuous, it must use all possible special rules that increase its charge distance, such as Fly or Swiftstride.

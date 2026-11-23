@@ -12,8 +12,9 @@ tags: []
 
 ## Question
 
-Do fanatics now die when moving through a unit that is entrenched or under the effect of Earthen Ramparts?
+Do fanatics die when moving through a unit that is entrenched or under the effect of Earthen Ramparts?
 
 ## Ruling
 
-If the unit is under the effect of Earthen Ramparts but wasn’t charged, they hit the unit since earthen ramparts specifies it only works if charged. Against entrenched or earthen ramparts when charged, the fanatics hit the obstacle and die.
+If the fanatic contacts the front arc of a unit that is entrenched or protected by Earthern Remparts that has been charged, it dies before the unit can suffer any hits.
+If it contacts the unit through any other arc (or in the front of a unit affected by ER that hasn't been charged), the unit is hit as normal, and the fanatic will not die unless it moves over the protected arc.

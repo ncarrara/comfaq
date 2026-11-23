@@ -6,7 +6,6 @@ categories:
 turn_order: 2-2 Movement Phase Compulsory Moves
 rule_references:
 - Reinforcements CRB 134
-- Accidental Contact CRB 131
 - Pursuit off the Battlefield CRB 157
 - Random Movement CRB 176
 tags: []
