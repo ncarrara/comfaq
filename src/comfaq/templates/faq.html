@@ -1,19 +1,20 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ language }}">
 <head>
   <meta charset="utf-8">
-  <title>The Old World Community FAQ{% if subtitle %} - {{ subtitle }}{% endif %}</title>
+  <title>The Old World {{ labels.title }}{% if subtitle %} - {{ subtitle }}{% endif %}</title>
 </head>
 <body>
 <section class="cover">
-  <h1>The Old World<br>Community FAQ</h1>
+  <h1>The Old World<br>{{ labels.title }}</h1>
   {% if subtitle %}<h2>{{ subtitle }}</h2>{% endif %}
-  <p class="branch">Branch {{ branch }}</p>
-  <p>Generated on {{ generated_on }}</p>
+  <p class="branch">{{ labels.branch }} {{ branch }}</p>
+  <p>{{ labels.generated_on }} {{ generated_on }}</p>
+  {% if labels.notice %}<p class="notice">{{ labels.notice }}</p>{% endif %}
 </section>
 
 <nav class="toc">
-  <h2>Contents</h2>
+  <h2>{{ labels.contents }}</h2>
   <ul>
     {% for category in categories %}
     <li><a href="#category-{{ loop.index }}">{{ category }}</a></li>
@@ -26,11 +27,11 @@
   <h1>{{ category }}</h1>
   {% for entry in entries %}
   <article class="entry entry-{{ entry.type }}">
-    <h2>#{{ entry.id }} <span class="badge">{{ type_labels[entry.type] }}</span></h2>
+    <h2>#{{ entry.id }} <span class="badge">{{ labels.type_labels[entry.type] }}</span></h2>
     {% if entry.turn_order %}<p class="meta">{{ entry.turn_order }}</p>{% endif %}
     {{ bodies[entry.id]|safe }}
     {% if entry.rule_references %}
-    <p class="references">References: {{ entry.rule_references|join(", ") }}</p>
+    <p class="references">{{ labels.references }}: {{ entry.rule_references|join(", ") }}</p>
     {% endif %}
   </article>
   {% endfor %}

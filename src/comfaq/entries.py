@@ -46,8 +46,16 @@ def load_entries() -> list[Entry]:
     return entries
 
 
+QUESTION_HEADING = "Question"
+RULING_HEADING = "Ruling"
+
+
+def format_sections(question_heading: str, question: str, ruling_heading: str, ruling: str) -> str:
+    return f"## {question_heading}\n\n{question}\n\n## {ruling_heading}\n\n{ruling}"
+
+
 def format_body(question: str, ruling: str) -> str:
-    return f"## Question\n\n{question}\n\n## Ruling\n\n{ruling}"
+    return format_sections(QUESTION_HEADING, question, RULING_HEADING, ruling)
 
 
 def entry_directory(entry_id: int) -> Path:

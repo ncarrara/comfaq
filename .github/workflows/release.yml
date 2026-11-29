@@ -38,6 +38,29 @@ jobs:
 
       - run: uv run comfaq csv dist/comfaq.csv
 
+      - run: curl -fsS https://uploads.warhammaking.com/keyword_lookup -o keyword_lookup.json
+
+      - run: uv run comfaq linked-csv dist/comfaq.en.csv --keywords keyword_lookup.json
+
+      - name: restore translation cache
+        run: |
+          git show "origin/$DIST_BRANCH:translations.fr.json" > translations.fr.json \
+            || git show origin/dist-main:translations.fr.json > translations.fr.json \
+            || echo '{}' > translations.fr.json
+
+      - env:
+          GOOGLE_TRANSLATE_API_KEY: ${{ secrets.GOOGLE_TRANSLATE_API_KEY }}
+        run: >-
+          uv run comfaq translate dist/comfaq.fr.csv
+          --keywords keyword_lookup.json
+          --language fr
+          --cache-input translations.fr.json
+          --cache-output dist/translations.fr.json
+
+      - run: uv run comfaq translated-pdf dist/comfaq.fr.pdf --branch "$GITHUB_REF_NAME" --language fr --translations dist/comfaq.fr.csv
+
+      - run: uv run comfaq translated-tag-pdf dist/comfaq-essential.fr.pdf --branch "$GITHUB_REF_NAME" --tag essential --language fr --translations dist/comfaq.fr.csv
+
       - run: uv run comfaq changelog dist/changes.json --limit 30
 
       - run: uv run comfaq history dist/history.json
@@ -51,7 +74,7 @@ jobs:
           git push -f origin latest
           gh release view latest || gh release create latest --title "Latest" --notes ""
           gh release edit latest --notes "Built from ${GITHUB_SHA}"
-          gh release upload latest dist/comfaq.pdf dist/comfaq-essential.pdf dist/comfaq.csv dist/changes.json dist/history.json --clobber
+          gh release upload latest dist/comfaq.pdf dist/comfaq-essential.pdf dist/comfaq.fr.pdf dist/comfaq-essential.fr.pdf dist/comfaq.csv dist/comfaq.en.csv dist/comfaq.fr.csv dist/changes.json dist/history.json --clobber
 
       - name: publish dist branch
         uses: peaceiris/actions-gh-pages@v4

@@ -27,6 +27,11 @@ body {
   page-break-after: always;
 }
 
+.cover .notice {
+  font-style: italic;
+  margin-top: 2em;
+}
+
 .toc {
   page-break-after: always;
 }

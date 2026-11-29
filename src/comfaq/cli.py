@@ -4,11 +4,12 @@ from typing import Annotated
 import typer
 
 from comfaq.changelog import build_changelog, build_history
-from comfaq.csv_export import build_csv
+from comfaq.csv_export import build_csv, build_linked_csv, build_translated_csv
 from comfaq.discord import send_discord
 from comfaq.import_gsheet import import_entries
 from comfaq.import_gw_faq import import_gw_faq
-from comfaq.pdf import build_pdf, build_tag_pdf
+from comfaq.keywords import load_lookup
+from comfaq.pdf import build_pdf, build_tag_pdf, build_translated_pdf, build_translated_tag_pdf
 from comfaq.tags import add_tag
 
 app = typer.Typer()
@@ -39,9 +40,47 @@ def tag_pdf(output: Path, branch: Annotated[str, typer.Option()], tag: Annotated
     build_tag_pdf(output, branch, tag)
 
 
+@app.command("translated-pdf")
+def translated_pdf(
+    output: Path,
+    branch: Annotated[str, typer.Option()],
+    language: Annotated[str, typer.Option()],
+    translations: Annotated[Path, typer.Option()],
+) -> None:
+    build_translated_pdf(output, branch, language, translations)
+
+
+@app.command("translated-tag-pdf")
+def translated_tag_pdf(
+    output: Path,
+    branch: Annotated[str, typer.Option()],
+    tag: Annotated[str, typer.Option()],
+    language: Annotated[str, typer.Option()],
+    translations: Annotated[Path, typer.Option()],
+) -> None:
+    build_translated_tag_pdf(output, branch, tag, language, translations)
+
+
 @app.command("csv")
 def csv_command(output: Path) -> None:
     build_csv(output)
+
+
+@app.command("linked-csv")
+def linked_csv_command(output: Path, keywords: Annotated[Path, typer.Option()]) -> None:
+    build_linked_csv(output, load_lookup(keywords))
+
+
+@app.command("translate")
+def translate_command(
+    output: Path,
+    keywords: Annotated[Path, typer.Option()],
+    language: Annotated[str, typer.Option()],
+    api_key: Annotated[str, typer.Option(envvar="GOOGLE_TRANSLATE_API_KEY")],
+    cache_input: Annotated[Path, typer.Option()],
+    cache_output: Annotated[Path, typer.Option()],
+) -> None:
+    build_translated_csv(output, load_lookup(keywords), language, api_key, cache_input, cache_output)
 
 
 @app.command()
