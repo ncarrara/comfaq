@@ -6,7 +6,7 @@ from pathlib import Path
 
 import frontmatter
 
-from comfaq.csv_export import split_sections
+from comfaq.records import split_sections
 from comfaq.entries import ENTRIES_DIR
 
 STATUSES = {"A": "added", "M": "modified", "D": "deleted"}

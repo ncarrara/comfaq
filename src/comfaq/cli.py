@@ -4,12 +4,13 @@ from typing import Annotated
 import typer
 
 from comfaq.changelog import build_changelog, build_history
-from comfaq.csv_export import build_csv, build_linked_csv, build_translated_csv
+from comfaq.csv_export import build_csv
+from comfaq.json_export import build_linked_json, build_translated_json
 from comfaq.discord import send_discord
 from comfaq.import_gsheet import import_entries
 from comfaq.import_gw_faq import import_gw_faq
 from comfaq.keywords import load_lookup
-from comfaq.pdf import build_pdf, build_tag_pdf, build_translated_pdf, build_translated_tag_pdf
+from comfaq.pdf import build_pdf, build_tag_pdf
 from comfaq.tags import add_tag
 
 app = typer.Typer()
@@ -31,34 +32,24 @@ def add_tag_command(tag: str, ids_file: Path) -> None:
 
 
 @app.command()
-def pdf(output: Path, branch: Annotated[str, typer.Option()]) -> None:
-    build_pdf(output, branch)
-
-
-@app.command("tag-pdf")
-def tag_pdf(output: Path, branch: Annotated[str, typer.Option()], tag: Annotated[str, typer.Option()]) -> None:
-    build_tag_pdf(output, branch, tag)
-
-
-@app.command("translated-pdf")
-def translated_pdf(
+def pdf(
     output: Path,
     branch: Annotated[str, typer.Option()],
     language: Annotated[str, typer.Option()],
-    translations: Annotated[Path, typer.Option()],
+    linked_json: Annotated[Path, typer.Option()],
 ) -> None:
-    build_translated_pdf(output, branch, language, translations)
+    build_pdf(output, branch, language, linked_json)
 
 
-@app.command("translated-tag-pdf")
-def translated_tag_pdf(
+@app.command("tag-pdf")
+def tag_pdf(
     output: Path,
     branch: Annotated[str, typer.Option()],
     tag: Annotated[str, typer.Option()],
     language: Annotated[str, typer.Option()],
-    translations: Annotated[Path, typer.Option()],
+    linked_json: Annotated[Path, typer.Option()],
 ) -> None:
-    build_translated_tag_pdf(output, branch, tag, language, translations)
+    build_tag_pdf(output, branch, tag, language, linked_json)
 
 
 @app.command("csv")
@@ -66,9 +57,9 @@ def csv_command(output: Path) -> None:
     build_csv(output)
 
 
-@app.command("linked-csv")
-def linked_csv_command(output: Path, keywords: Annotated[Path, typer.Option()]) -> None:
-    build_linked_csv(output, load_lookup(keywords))
+@app.command("linked-json")
+def linked_json_command(output: Path, keywords: Annotated[Path, typer.Option()]) -> None:
+    build_linked_json(output, load_lookup(keywords))
 
 
 @app.command("translate")
@@ -80,7 +71,7 @@ def translate_command(
     cache_input: Annotated[Path, typer.Option()],
     cache_output: Annotated[Path, typer.Option()],
 ) -> None:
-    build_translated_csv(output, load_lookup(keywords), language, api_key, cache_input, cache_output)
+    build_translated_json(output, load_lookup(keywords), language, api_key, cache_input, cache_output)
 
 
 @app.command()

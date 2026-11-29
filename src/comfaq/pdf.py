@@ -1,4 +1,4 @@
-import csv
+import re
 from collections import defaultdict
 from datetime import date
 from pathlib import Path
@@ -9,9 +9,14 @@ from pydantic import BaseModel, ConfigDict
 from weasyprint import CSS, HTML
 
 from comfaq.entries import ENTRIES_DIR, Entry, format_sections, load_entries
+from comfaq.json_export import load_linked_entries
+from comfaq.keywords import Segment
 
 TEMPLATES_DIR = Path(__file__).parent / "templates"
 HEADING_SHIFT = 1
+# Same site as owbUrl in warhammaking's v2/src/army_list/armyListLinks.ts.
+RULES_SITE_URL = "https://tow.whfb.app/"
+MARKDOWN_SPECIAL_RE = re.compile(r"([\\`*_\[\]])")
 
 
 class Labels(BaseModel):
@@ -81,32 +86,29 @@ def tagged_entries(tag: str) -> list[Entry]:
     return entries
 
 
-def translated_bodies(labels: Labels, translations: Path) -> dict[int, str]:
-    with translations.open(newline="", encoding="utf-8") as file:
-        return {
-            int(row["ID"]): format_sections(labels.question, row["Question"], labels.ruling, row["Ruling"])
-            for row in csv.DictReader(file)
-        }
+def markdown_link(text: str, url: str) -> str:
+    return f"[{MARKDOWN_SPECIAL_RE.sub(r"\\\1", text)}]({url})"
 
 
-def build_pdf(output: Path, branch: str) -> None:
-    entries = load_entries()
-    render_pdf(output, branch, entries, {entry.id: entry.body for entry in entries}, "", LABELS["en"], "en")
+def linked_markdown(segments: list[Segment]) -> str:
+    return "".join(segment.text if segment.url is None else markdown_link(segment.text, RULES_SITE_URL + segment.url) for segment in segments)
 
 
-def build_tag_pdf(output: Path, branch: str, tag: str) -> None:
-    entries = tagged_entries(tag)
-    render_pdf(output, branch, entries, {entry.id: entry.body for entry in entries}, tag.capitalize(), LABELS["en"], "en")
+def linked_bodies(labels: Labels, linked_json: Path) -> dict[int, str]:
+    return {
+        entry.id: format_sections(labels.question, linked_markdown(entry.question), labels.ruling, linked_markdown(entry.ruling))
+        for entry in load_linked_entries(linked_json)
+    }
 
 
-def build_translated_pdf(output: Path, branch: str, language: str, translations: Path) -> None:
+def build_pdf(output: Path, branch: str, language: str, linked_json: Path) -> None:
     labels = LABELS[language]
-    render_pdf(output, branch, load_entries(), translated_bodies(labels, translations), "", labels, language)
+    render_pdf(output, branch, load_entries(), linked_bodies(labels, linked_json), "", labels, language)
 
 
-def build_translated_tag_pdf(output: Path, branch: str, tag: str, language: str, translations: Path) -> None:
+def build_tag_pdf(output: Path, branch: str, tag: str, language: str, linked_json: Path) -> None:
     labels = LABELS[language]
-    render_pdf(output, branch, tagged_entries(tag), translated_bodies(labels, translations), tag.capitalize(), labels, language)
+    render_pdf(output, branch, tagged_entries(tag), linked_bodies(labels, linked_json), tag.capitalize(), labels, language)
 
 
 def render_pdf(output: Path, branch: str, entries: list[Entry], bodies: dict[int, str], subtitle: str, labels: Labels, language: str) -> None:

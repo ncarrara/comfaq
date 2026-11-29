@@ -98,7 +98,3 @@ def keyword_segments(lookup: KeywordLookup, text: str) -> list[Segment]:
         position = url_match.end()
     _scan(lookup, text[position:], segments)
     return segments
-
-
-def dump_segments(segments: list[Segment]) -> str:
-    return json.dumps([segment.model_dump() for segment in segments], ensure_ascii=False)

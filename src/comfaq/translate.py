@@ -17,7 +17,11 @@ URL_ATTRIBUTE = "data-u"
 
 
 class SourceHtml(NamedTuple):
+    """A text as sent to Google. `key` identifies it in the cache: it is built with the keyword ids instead of their terms,
+    so a term changing in the lookup reuses the translation (translated_segments puts the current terms back)."""
+
     html: str
+    key: str
     keywords: list[Segment]
     urls: list[str]
 
@@ -48,14 +52,19 @@ def source_html(lookup: KeywordLookup, language: str, segments: list[Segment]) -
     keywords: list[Segment] = []
     urls: list[str] = []
     parts: list[str] = []
+    key_parts: list[str] = []
     for segment in segments:
         if segment.url is None:
-            parts.append(_text_html(segment.text, urls))
+            text = _text_html(segment.text, urls)
+            parts.append(text)
+            key_parts.append(text)
             continue
+        assert segment.id is not None
         keyword = Segment(text=official_term(lookup, language, segment), url=segment.url, id=segment.id)
         parts.append(_protected(KEYWORD_ATTRIBUTE, len(keywords), keyword.text))
+        key_parts.append(_protected(KEYWORD_ATTRIBUTE, len(keywords), segment.id))
         keywords.append(keyword)
-    return SourceHtml(html="".join(parts), keywords=keywords, urls=urls)
+    return SourceHtml(html="".join(parts), key=html_hash("".join(key_parts)), keywords=keywords, urls=urls)
 
 
 class _TranslatedHtmlParser(HTMLParser):
@@ -126,30 +135,31 @@ def _google_translate(api_key: str, language: str, sources: list[str]) -> list[s
     return [translation["translatedText"] for translation in translations]
 
 
-def _batches(sources: list[str]) -> list[list[str]]:
-    batches: list[list[str]] = [[]]
+def _batches(sources: list[SourceHtml]) -> list[list[SourceHtml]]:
+    batches: list[list[SourceHtml]] = [[]]
     for source in sources:
-        if batches[-1] and (len(batches[-1]) == BATCH_SEGMENTS or sum(map(len, batches[-1])) + len(source) > BATCH_CHARACTERS):
+        size = sum(len(queued.html) for queued in batches[-1])
+        if batches[-1] and (len(batches[-1]) == BATCH_SEGMENTS or size + len(source.html) > BATCH_CHARACTERS):
             batches.append([])
         batches[-1].append(source)
     return batches
 
 
 class TranslationCache:
-    """Translated HTML by hash of the HTML sent to Google, so only new or edited texts (or texts whose keywords changed) are sent."""
+    """Translated HTML by SourceHtml.key: only new or edited texts, or texts whose keywords moved, are sent to Google."""
 
     def __init__(self, path: Path) -> None:
         self.translations: dict[str, str] = json.loads(path.read_text(encoding="utf-8"))
         self.used: dict[str, str] = {}
 
-    def translate(self, api_key: str, language: str, sources: list[str]) -> dict[str, str]:
-        missing = list(dict.fromkeys(source for source in sources if source and html_hash(source) not in self.translations))
+    def translate(self, api_key: str, language: str, sources: list[SourceHtml]) -> dict[str, str]:
+        missing = list({source.key: source for source in sources if source.html and source.key not in self.translations}.values())
         for batch in _batches(missing):
             if batch:
-                for source, translated in zip(batch, _google_translate(api_key, language, batch), strict=True):
-                    self.translations[html_hash(source)] = translated
-        result = {source: self.translations[html_hash(source)] if source else "" for source in sources}
-        self.used |= {html_hash(source): translated for source, translated in result.items() if source}
+                for source, translated in zip(batch, _google_translate(api_key, language, [source.html for source in batch]), strict=True):
+                    self.translations[source.key] = translated
+        result = {source.key: self.translations[source.key] if source.html else "" for source in sources}
+        self.used |= {key: translated for key, translated in result.items() if translated}
         return result
 
     def write(self, path: Path) -> None:

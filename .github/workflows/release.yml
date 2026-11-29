@@ -32,15 +32,11 @@ jobs:
 
       - run: mkdir dist
 
-      - run: uv run comfaq pdf dist/comfaq.pdf --branch "$GITHUB_REF_NAME"
-
-      - run: uv run comfaq tag-pdf dist/comfaq-essential.pdf --branch "$GITHUB_REF_NAME" --tag essential
-
       - run: uv run comfaq csv dist/comfaq.csv
 
       - run: curl -fsS https://uploads.warhammaking.com/keyword_lookup -o keyword_lookup.json
 
-      - run: uv run comfaq linked-csv dist/comfaq.en.csv --keywords keyword_lookup.json
+      - run: uv run comfaq linked-json dist/comfaq.en.json --keywords keyword_lookup.json
 
       - name: restore translation cache
         run: |
@@ -51,15 +47,19 @@ jobs:
       - env:
           GOOGLE_TRANSLATE_API_KEY: ${{ secrets.GOOGLE_TRANSLATE_API_KEY }}
         run: >-
-          uv run comfaq translate dist/comfaq.fr.csv
+          uv run comfaq translate dist/comfaq.fr.json
           --keywords keyword_lookup.json
           --language fr
           --cache-input translations.fr.json
           --cache-output dist/translations.fr.json
 
-      - run: uv run comfaq translated-pdf dist/comfaq.fr.pdf --branch "$GITHUB_REF_NAME" --language fr --translations dist/comfaq.fr.csv
+      - run: uv run comfaq pdf dist/comfaq.pdf --branch "$GITHUB_REF_NAME" --language en --linked-json dist/comfaq.en.json
 
-      - run: uv run comfaq translated-tag-pdf dist/comfaq-essential.fr.pdf --branch "$GITHUB_REF_NAME" --tag essential --language fr --translations dist/comfaq.fr.csv
+      - run: uv run comfaq tag-pdf dist/comfaq-essential.pdf --branch "$GITHUB_REF_NAME" --tag essential --language en --linked-json dist/comfaq.en.json
+
+      - run: uv run comfaq pdf dist/comfaq.fr.pdf --branch "$GITHUB_REF_NAME" --language fr --linked-json dist/comfaq.fr.json
+
+      - run: uv run comfaq tag-pdf dist/comfaq-essential.fr.pdf --branch "$GITHUB_REF_NAME" --tag essential --language fr --linked-json dist/comfaq.fr.json
 
       - run: uv run comfaq changelog dist/changes.json --limit 30
 
@@ -74,7 +74,7 @@ jobs:
           git push -f origin latest
           gh release view latest || gh release create latest --title "Latest" --notes ""
           gh release edit latest --notes "Built from ${GITHUB_SHA}"
-          gh release upload latest dist/comfaq.pdf dist/comfaq-essential.pdf dist/comfaq.fr.pdf dist/comfaq-essential.fr.pdf dist/comfaq.csv dist/comfaq.en.csv dist/comfaq.fr.csv dist/changes.json dist/history.json --clobber
+          gh release upload latest dist/comfaq.pdf dist/comfaq-essential.pdf dist/comfaq.fr.pdf dist/comfaq-essential.fr.pdf dist/comfaq.csv dist/comfaq.en.json dist/comfaq.fr.json dist/changes.json dist/history.json --clobber
 
       - name: publish dist branch
         uses: peaceiris/actions-gh-pages@v4
