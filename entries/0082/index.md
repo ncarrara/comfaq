@@ -11,8 +11,8 @@ tags: []
 
 ## Question
 
-When does a unit test when suffering Heavy Casualties.
+When does a unit test for Heavy Casualties during the Shooting phase?
 
 ## Ruling
 
-Immediately after the attacks that caused the losses are performed the unit need to test. Could lead to situations where a unit also FBIGO despite losing additional losses afterwards that would make them to be < 50% and flee
+Check for Heavy Casualties once after a shooting unit has fully resolved all of its missile weapon attacks. For Magic Missiles, check for Heavy Casualties separately after each spell is resolved.

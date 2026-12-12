@@ -13,7 +13,7 @@ tags:
 
 ## Question
 
-Can Skirmishers change their facing during a move? Can they change direction? How do they charge? And how does forming up work with Skirmishers?
+Regarding the Challenges & Mounts Change - how do you determine which attacks are lost?
 
 ## Ruling
 

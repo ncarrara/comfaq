@@ -2,8 +2,8 @@
 id: 417
 type: clarification
 categories:
-- ''
-turn_order: 2 Movement Phase
+- Characters
+turn_order: 0 General Rules
 rule_references:
 - GW FAQ
 - 'Arcane Journal: The MArch of Chaos 48'
