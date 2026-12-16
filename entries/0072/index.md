@@ -15,4 +15,8 @@ How do you remove models "as equally as possible", for example from shooting aga
 
 ## Ruling
 
-You can determine one model after the other by dividing the number of remaining models in each group by the number of models in that group removed already plus 1. The higher number will be the group of models where one model needs to be removed. In case of tie the attacker decides. So if you have 8 Models Group A and 2 Models Group B you would remove: A A (A or B) (B or A) A A (A or B) (B or A) A A
+Distribute the casualty removal equally between the groups of same-type models. If the number of casualties is not a multiple of the number of groups, the controlling player chooses how to allocate the extra wounds (e.g. 3 casualties divided between 2 groups, or 5 casualties divided between 3 groups)
+
+Example of application
+If a unit with 10 models of type A and 6 models of type B must lose 9 models:
+B: remove 4 models of type A and 4 models of type B, and the controlling player chooses where to remove the 9th model
